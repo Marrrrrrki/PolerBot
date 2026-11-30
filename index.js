@@ -2,6 +2,8 @@
 const express = require('express');
 const { verifyKey } = require('discord-interactions');
 const { actions } = require('./commands');
+const { actions } = require('./build');
+const { command } = require('./build');
 
 const app = express();
 

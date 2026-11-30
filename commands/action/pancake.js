@@ -18,13 +18,11 @@ module.exports = {
 
         return {
             content: `🥞 **Pancake!** <@${userId}> has received a pancake!`,
-            embeds: [
-                {
-                    image: {
-                        url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
-                    }
+            embeds: [{
+                image: {
+                    url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
                 }
-            ],
+            }],
             allowed_mentions: {
                 users: [userId]
             }
