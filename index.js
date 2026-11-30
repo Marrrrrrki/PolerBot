@@ -47,45 +47,44 @@ app.post(
 
             const interaction = JSON.parse(req.body.toString());
 
-            // Discord endpoint verification
-            if (interaction.type === 1) {
-                return res.json({ type: 1 });
-            }
-
-            // Handle slash commands
+            
             if (interaction.type === 2) {
-                const command = interaction.data.name;
-                const subcommand = interaction.data.options?.[0]?.name;
+    const command = interaction.data.name;
+    const subcommand = interaction.data.options?.[0]?.name;
 
-                if (command === 'action' && subcommand === 'pancake') {
-                    return res.json({
-                        type: 4,
-                        data: {
-                            content: '🥞 **PANCAKE!**',
-                            embeds: [{
-                                image: {
-                                    url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
-                                }
-                            }]
-                        }
-                    });
-                }
-            }
+    if (command === 'action' && subcommand === 'pancake') {
+        const userId = interaction.data.options[0].options
+            .find(option => option.name === 'user')?.value;
 
+        if (!userId) {
             return res.json({
                 type: 4,
                 data: {
-                    content: 'Unknown command!'
+                    content: 'You need to select someone!'
                 }
             });
-
-        } catch (error) {
-            console.error('Interaction error:', error);
-            return res.status(500).send('Internal server error');
         }
+
+        return res.json({
+            type: 4,
+            data: {
+                content: `🥞 **Pancake!** <@${userId}> has received a pancake!`,
+                embeds: [{
+                    image: {
+                        url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
+                    }
+                }],
+                allowed_mentions: {
+                    users: [userId]
+                }
+            }
+        });
     }
-);
+}
 
 app.listen(PORT, () => {
     console.log(`PolerBot listening on port ${PORT}`);
-});
+})} catch (error) {
+    console.error('Error handling interaction:', error);
+    res.status(500).send('Internal Server Error');
+}})

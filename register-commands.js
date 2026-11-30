@@ -4,13 +4,21 @@ require('dotenv').config();
 const commands = [
     {
         name: 'action',
-        description: 'Perform an action!',
+        description: 'Perform an action on someone!',
         type: 1,
         options: [
             {
                 type: 1,
                 name: 'pancake',
-                description: 'Shows a pancake!'
+                description: 'Give someone a pancake!',
+                options: [
+                    {
+                        type: 6,
+                        name: 'user',
+                        description: 'Who should receive the pancake?',
+                        required: true
+                    }
+                ]
             }
         ],
         integration_types: [1],
@@ -34,11 +42,11 @@ async function main() {
     const data = await response.json();
 
     if (!response.ok) {
-        console.error(data);
+        console.error('Registration failed:', data);
         return;
     }
 
-    console.log('Registered user-install /action pancake!');
+    console.log('Successfully registered action commands!');
 }
 
 main().catch(console.error);
