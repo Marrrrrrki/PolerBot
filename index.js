@@ -1,90 +1,74 @@
 
-require('dotenv').config();
-
 const express = require('express');
 const { verifyKey } = require('discord-interactions');
+const { actions } = require('./commands');
 
 const app = express();
 
-const PUBLIC_KEY = process.env.PUBLIC_KEY;
-const PORT = process.env.PORT || 3000;
+app.use(express.raw({ type: 'application/json' }));
 
-if (!PUBLIC_KEY) {
-    throw new Error('Missing PUBLIC_KEY environment variable!');
-}
+app.post('/interactions', async (req, res) => {
+    try {
+        const signature = req.get('X-Signature-Ed25519');
+        const timestamp = req.get('X-Signature-Timestamp');
 
-app.get('/', (req, res) => {
-    res.send('🥞 PolerBot is online!');
-});
+        if (!signature || !timestamp) {
+            return res.status(401).send('Invalid request');
+        }
 
-app.get('/health', (req, res) => {
-    res.status(200).send('PolerBot is healthy!');
-});
+        const isValid = await verifyKey(
+            req.body,
+            signature,
+            timestamp,
+            process.env.PUBLIC_KEY
+        );
 
-app.post(
-    '/interactions',
-    express.raw({ type: 'application/json' }),
-    async (req, res) => {
-        try {
-            const signature = req.get('X-Signature-Ed25519');
-            const timestamp = req.get('X-Signature-Timestamp');
+        if (!isValid) {
+            return res.status(401).send('Invalid signature');
+        }
 
-            if (!signature || !timestamp || !Buffer.isBuffer(req.body)) {
-                return res.status(401).send('Invalid request');
-            }
+        const interaction = JSON.parse(req.body.toString());
 
-            // Verify Discord's signature
-            const isValid = await verifyKey(
-                req.body,
-                signature,
-                timestamp,
-                PUBLIC_KEY
+        // Discord verification
+        if (interaction.type === 1) {
+            return res.json({ type: 1 });
+        }
+
+        // ACTION COMMANDS
+        if (interaction.type === 2 && interaction.data.name === 'action') {
+            const subcommand = interaction.data.options?.[0]?.name;
+
+            const action = actions.find(
+                item => item.name === subcommand
             );
 
-            if (!isValid) {
-                return res.status(401).send('Invalid signature');
+            if (!action) {
+                return res.json({
+                    type: 4,
+                    data: { content: 'Unknown action!' }
+                });
             }
 
-            const interaction = JSON.parse(req.body.toString());
+            const result = await action.execute(interaction);
 
-            
-            if (interaction.type === 2) {
-    const command = interaction.data.name;
-    const subcommand = interaction.data.options?.[0]?.name;
-
-    if (command === 'action' && subcommand === 'pancake') {
-        const userId = interaction.data.options[0].options
-            .find(option => option.name === 'user')?.value;
-
-        if (!userId) {
             return res.json({
                 type: 4,
-                data: {
-                    content: 'You need to select someone!'
-                }
+                data: result
             });
         }
 
         return res.json({
             type: 4,
-            data: {
-                content: `🥞 **Pancake!** <@${userId}> has received a pancake!`,
-                embeds: [{
-                    image: {
-                        url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
-                    }
-                }],
-                allowed_mentions: {
-                    users: [userId]
-                }
-            }
+            data: { content: 'Unknown command!' }
         });
-    }
-}
 
-app.listen(PORT, () => {
-    console.log(`PolerBot listening on port ${PORT}`);
-})} catch (error) {
-    console.error('Error handling interaction:', error);
-    res.status(500).send('Internal Server Error');
-}})
+    } catch (error) {
+        console.error('Interaction error:', error);
+
+        return res.status(500).send('Internal server error');
+    }
+});
+
+app.listen(process.env.PORT || 3000, () => {
+    console.log('PolerBot is online!');
+});

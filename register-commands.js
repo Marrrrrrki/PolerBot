@@ -1,30 +1,7 @@
 
 require('dotenv').config();
 
-const commands = [
-    {
-        name: 'action',
-        description: 'Perform an action on someone!',
-        type: 1,
-        options: [
-            {
-                type: 1,
-                name: 'pancake',
-                description: 'Give someone a pancake!',
-                options: [
-                    {
-                        type: 6,
-                        name: 'user',
-                        description: 'Who should receive the pancake?',
-                        required: true
-                    }
-                ]
-            }
-        ],
-        integration_types: [1],
-        contexts: [0, 1, 2]
-    }
-];
+const { command } = require('./commands');
 
 async function main() {
     const response = await fetch(
@@ -35,18 +12,19 @@ async function main() {
                 'Content-Type': 'application/json',
                 'Authorization': `Bot ${process.env.DISCORD_TOKEN}`
             },
-            body: JSON.stringify(commands)
+            body: JSON.stringify([command])
         }
     );
 
     const data = await response.json();
 
     if (!response.ok) {
-        console.error('Registration failed:', data);
+        console.error(data);
         return;
     }
 
-    console.log('Successfully registered action commands!');
+    console.log('Successfully registered /action!');
 }
 
 main().catch(console.error);
+
