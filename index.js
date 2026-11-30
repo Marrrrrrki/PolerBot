@@ -10,6 +10,9 @@ app.use(express.raw({ type: 'application/json' }));
 app.get('/health', (req, res) => {
     res.status(200).send('PolerBot is healthy!');
 });
+app.get('/interactions', (req, res) => {
+    res.status(200).send('PolerBot interaction endpoint is online! 🥞');
+});
 
 app.get('/', (req, res) => {
     res.send('🥞 Pancake Bot is online!');
