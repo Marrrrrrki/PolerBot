@@ -1,13 +1,15 @@
 
 const express = require('express');
 const { verifyKey } = require('discord-interactions');
-const { actions } = require('./commands');
 const { actions } = require('./build');
-const { command } = require('./build');
 
 const app = express();
 
 app.use(express.raw({ type: 'application/json' }));
+
+app.get('/', (req, res) => {
+    res.send('PolerBot is online!');
+});
 
 app.post('/interactions', async (req, res) => {
     try {
@@ -31,12 +33,12 @@ app.post('/interactions', async (req, res) => {
 
         const interaction = JSON.parse(req.body.toString());
 
-        // Discord verification
+        // Discord endpoint verification
         if (interaction.type === 1) {
             return res.json({ type: 1 });
         }
 
-        // ACTION COMMANDS
+        // Action commands
         if (interaction.type === 2 && interaction.data.name === 'action') {
             const subcommand = interaction.data.options?.[0]?.name;
 
@@ -66,7 +68,6 @@ app.post('/interactions', async (req, res) => {
 
     } catch (error) {
         console.error('Interaction error:', error);
-
         return res.status(500).send('Internal server error');
     }
 });
