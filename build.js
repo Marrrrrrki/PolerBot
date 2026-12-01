@@ -8,4 +8,9 @@ const commands = fs.readdirSync(commandsPath)
     .filter(file => file.endsWith('.js'))
     .map(file => require(path.join(commandsPath, file)));
 
-module.exports = { commands };
+const commandData = commands.map(({ execute, ...command }) => command);
+
+module.exports = {
+    commands,
+    commandData
+};

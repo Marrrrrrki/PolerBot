@@ -1,7 +1,7 @@
 
 require('dotenv').config();
 
-const { commands } = require('./build');
+const { commandData } = require('./build');
 
 async function registerCommands() {
     if (!process.env.APPLICATION_ID || !process.env.DISCORD_TOKEN) {
@@ -16,7 +16,7 @@ async function registerCommands() {
                 'Content-Type': 'application/json',
                 Authorization: `Bot ${process.env.DISCORD_TOKEN}`
             },
-            body: JSON.stringify(commands)
+            body: JSON.stringify(commandData)
         }
     );
 

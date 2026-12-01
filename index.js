@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const { verifyKey } = require('discord-interactions');
+const { commands } = require('./build');
 
 const app = express();
 
@@ -253,6 +254,21 @@ app.post('/interactions', async (req, res) => {
 
             return;
         }
+        if (
+    interaction.type === 2 &&
+    interaction.data.name === 'family'
+) {
+    const familyCommand = commands.find(
+        command => command.name === 'family'
+    );
+
+    const result = await familyCommand.execute(interaction);
+
+    return res.json({
+        type: 4,
+        data: result
+    });
+}
 
         return res.json({
             type: 4,
