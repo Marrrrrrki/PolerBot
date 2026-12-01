@@ -10,106 +10,31 @@ const app = express();
 app.use(express.raw({ type: 'application/json' }));
 
 const actions = {
-    pancake: {
-        category: 'nom',
-        message: id => `You gave <@${id}> a pancake!`
-    },
-    hug: {
-        category: 'hug',
-        message: id => `You gave <@${id}> a hug!`
-    },
-    highfive: {
-        category: 'highfive',
-        message: id => `You gave <@${id}> a high five!`
-    },
-    bonk: {
-        category: 'bonk',
-        message: id => `You bonked <@${id}>!`
-    },
-    wave: {
-        category: 'wave',
-        message: id => `You waved at <@${id}>!`
-    },
-    handshake: {
-        category: 'handshake',
-        message: id => `You shook hands with <@${id}>!`
-    },
-    dance: {
-        category: 'dance',
-        message: id => `You danced with <@${id}>!`
-    },
-    salute: {
-        category: 'salute',
-        message: id => `You saluted <@${id}>!`
-    },
-    cheer: {
-        category: 'happy',
-        message: id => `You cheered for <@${id}>!`
-    },
-    compliment: {
-        category: 'smile',
-        message: id => `You complimented <@${id}>!`
-    },
-    cookie: {
-        category: 'feed',
-        message: id => `You gave <@${id}> a cookie!`
-    },
-    gift: {
-        category: 'happy',
-        message: id => `You gave <@${id}> a gift!`
-    },
-    pat: {
-        category: 'pat',
-        message: id => `You patted <@${id}>!`
-    },
-    poke: {
-        category: 'poke',
-        message: id => `You poked <@${id}>!`
-    },
-    celebrate: {
-        category: 'dance',
-        message: id => `You celebrated with <@${id}>!`
-    },
-    clap: {
-        category: 'clap',
-        message: id => `You applauded <@${id}>!`
-    },
-    bow: {
-        category: 'salute',
-        message: id => `You bowed to <@${id}>!`
-    },
-    laugh: {
-        category: 'laugh',
-        message: id => `You laughed with <@${id}>!`
-    },
-    flower: {
-        category: 'happy',
-        message: id => `You gave <@${id}> a flower!`
-    },
-    trophy: {
-        category: 'happy',
-        message: id => `You awarded <@${id}> a trophy!`
-    },
-    medal: {
-        category: 'happy',
-        message: id => `You awarded <@${id}> a medal!`
-    },
-    shrug: {
-        category: 'shrug',
-        message: id => `You shrugged at <@${id}>!`
-    },
-    thumbsup: {
-        category: 'thumbsup',
-        message: id => `You gave <@${id}> a thumbs up!`
-    },
-    welcome: {
-        category: 'wave',
-        message: id => `You welcomed <@${id}>!`
-    },
-    fistbump: {
-        category: 'highfive',
-        message: id => `You gave <@${id}> a fist bump!`
-    }
+    pancake: { category: 'nom', message: id => `You gave <@${id}> a pancake!` },
+    hug: { category: 'hug', message: id => `You gave <@${id}> a hug!` },
+    highfive: { category: 'highfive', message: id => `You gave <@${id}> a high five!` },
+    bonk: { category: 'bonk', message: id => `You bonked <@${id}>!` },
+    wave: { category: 'wave', message: id => `You waved at <@${id}>!` },
+    handshake: { category: 'handshake', message: id => `You shook hands with <@${id}>!` },
+    dance: { category: 'dance', message: id => `You danced with <@${id}>!` },
+    salute: { category: 'salute', message: id => `You saluted <@${id}>!` },
+    cheer: { category: 'happy', message: id => `You cheered for <@${id}>!` },
+    compliment: { category: 'smile', message: id => `You complimented <@${id}>!` },
+    cookie: { category: 'feed', message: id => `You gave <@${id}> a cookie!` },
+    gift: { category: 'happy', message: id => `You gave <@${id}> a gift!` },
+    pat: { category: 'pat', message: id => `You patted <@${id}>!` },
+    poke: { category: 'poke', message: id => `You poked <@${id}>!` },
+    celebrate: { category: 'dance', message: id => `You celebrated with <@${id}>!` },
+    clap: { category: 'clap', message: id => `You applauded <@${id}>!` },
+    bow: { category: 'salute', message: id => `You bowed to <@${id}>!` },
+    laugh: { category: 'laugh', message: id => `You laughed with <@${id}>!` },
+    flower: { category: 'happy', message: id => `You gave <@${id}> a flower!` },
+    trophy: { category: 'happy', message: id => `You awarded <@${id}> a trophy!` },
+    medal: { category: 'happy', message: id => `You awarded <@${id}> a medal!` },
+    shrug: { category: 'shrug', message: id => `You shrugged at <@${id}>!` },
+    thumbsup: { category: 'thumbsup', message: id => `You gave <@${id}> a thumbs up!` },
+    welcome: { category: 'wave', message: id => `You welcomed <@${id}>!` },
+    fistbump: { category: 'highfive', message: id => `You gave <@${id}> a fist bump!` }
 };
 
 async function sendFollowup(interaction, data) {
@@ -126,8 +51,42 @@ async function sendFollowup(interaction, data) {
     });
 
     if (!response.ok) {
-        const error = await response.text();
-        throw new Error(`Discord follow-up failed: ${error}`);
+        throw new Error(
+            `Discord follow-up failed: ${await response.text()}`
+        );
+    }
+}
+
+async function sendFileFollowup(interaction, imageBuffer) {
+    const url =
+        `https://discord.com/api/v10/webhooks/` +
+        `${interaction.application_id}/${interaction.token}`;
+
+    const form = new FormData();
+
+    form.append(
+        'payload_json',
+        JSON.stringify({
+            content: 'Here is your family tree!',
+            allowed_mentions: { parse: [] }
+        })
+    );
+
+    form.append(
+        'files[0]',
+        new Blob([imageBuffer], { type: 'image/png' }),
+        'family-tree.png'
+    );
+
+    const response = await fetch(url, {
+        method: 'POST',
+        body: form
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            `Discord image upload failed: ${await response.text()}`
+        );
     }
 }
 
@@ -157,12 +116,11 @@ app.post('/interactions', async (req, res) => {
 
         const interaction = JSON.parse(req.body.toString());
 
-        // Discord endpoint verification
         if (interaction.type === 1) {
             return res.json({ type: 1 });
         }
 
-        // Main action command
+        // ACTION COMMAND
         if (
             interaction.type === 2 &&
             interaction.data.name === 'action'
@@ -182,16 +140,12 @@ app.post('/interactions', async (req, res) => {
             if (!action || !userId) {
                 return res.json({
                     type: 4,
-                    data: {
-                        content: 'Invalid action or user!'
-                    }
+                    data: { content: 'Invalid action or user!' }
                 });
             }
 
-            // Respond immediately so Discord doesn't time out.
             res.json({ type: 5 });
 
-            // Fetch and send the actual GIF.
             try {
                 const gifResponse = await fetch(
                     `https://nekos.best/api/v2/${action.category}`,
@@ -215,8 +169,8 @@ app.post('/interactions', async (req, res) => {
 
                 if (
                     !gifUrl ||
-                    !gifUrl.startsWith('https://nekos.best/api/v2/') ||
-                    !gifUrl.endsWith('.gif')
+                    !gifUrl.startsWith('https://') ||
+                    !gifUrl.toLowerCase().includes('.gif')
                 ) {
                     throw new Error('GIF API returned an invalid GIF URL');
                 }
@@ -224,9 +178,7 @@ app.post('/interactions', async (req, res) => {
                 await sendFollowup(interaction, {
                     content: action.message(userId),
                     embeds: [{
-                        image: {
-                            url: gifUrl
-                        }
+                        image: { url: gifUrl }
                     }],
                     allowed_mentions: {
                         users: [userId]
@@ -240,41 +192,75 @@ app.post('/interactions', async (req, res) => {
                     await sendFollowup(interaction, {
                         content:
                             'I could not fetch a GIF right now. Please try again!',
-                        allowed_mentions: {
-                            parse: []
-                        }
+                        allowed_mentions: { parse: [] }
                     });
                 } catch (followupError) {
-                    console.error(
-                        'Could not send error message:',
-                        followupError
-                    );
+                    console.error('Could not send GIF error:', followupError);
                 }
             }
 
             return;
         }
+
+        // FAMILY COMMAND
         if (
-    interaction.type === 2 &&
-    interaction.data.name === 'family'
-) {
-    const familyCommand = commands.find(
-        command => command.name === 'family'
-    );
+            interaction.type === 2 &&
+            interaction.data.name === 'family'
+        ) {
+            const familyCommand = commands.find(
+                command => command.name === 'family'
+            );
 
-    const result = await familyCommand.execute(interaction);
+            if (!familyCommand) {
+                return res.json({
+                    type: 4,
+                    data: { content: 'Family command could not be loaded.' }
+                });
+            }
 
-    return res.json({
-        type: 4,
-        data: result
-    });
-}
+            const subcommand = interaction.data.options?.[0]?.name;
+
+            // Defer tree generation because creating the image can take time.
+            if (subcommand === 'tree') {
+                res.json({ type: 5 });
+
+                try {
+                    const result = await familyCommand.execute(interaction);
+
+                    if (result.familyTreeImage) {
+                        await sendFileFollowup(
+                            interaction,
+                            result.familyTreeImage
+                        );
+                    } else {
+                        await sendFollowup(interaction, result);
+                    }
+                } catch (error) {
+                    console.error('Family tree error:', error);
+
+                    try {
+                        await sendFollowup(interaction, {
+                            content: 'There was a problem generating the family tree image.'
+                        });
+                    } catch (followupError) {
+                        console.error('Could not send tree error:', followupError);
+                    }
+                }
+
+                return;
+            }
+
+            const result = await familyCommand.execute(interaction);
+
+            return res.json({
+                type: 4,
+                data: result
+            });
+        }
 
         return res.json({
             type: 4,
-            data: {
-                content: 'Unknown command!'
-            }
+            data: { content: 'Unknown command!' }
         });
 
     } catch (error) {
@@ -289,3 +275,4 @@ app.post('/interactions', async (req, res) => {
 app.listen(process.env.PORT || 3000, () => {
     console.log('PolerBot is online!');
 });
+
