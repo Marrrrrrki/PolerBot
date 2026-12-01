@@ -1,4 +1,3 @@
-// index.js
 const express = require('express');
 const { verifyKey } = require('discord-interactions');
 const { actions } = require('./build');
