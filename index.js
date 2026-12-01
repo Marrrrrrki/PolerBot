@@ -1,4 +1,6 @@
 
+require('dotenv').config();
+
 const express = require('express');
 const { verifyKey } = require('discord-interactions');
 
@@ -6,33 +8,127 @@ const app = express();
 
 app.use(express.raw({ type: 'application/json' }));
 
-const actionResponses = {
-    pancake: id => `You gave <@${id}> a pancake!`,
-    hug: id => `You gave <@${id}> a hug!`,
-    highfive: id => `You gave <@${id}> a high five!`,
-    bonk: id => `You bonked <@${id}>!`,
-    wave: id => `You waved at <@${id}>!`,
-    handshake: id => `You shook hands with <@${id}>!`,
-    dance: id => `You danced with <@${id}>!`,
-    salute: id => `You saluted <@${id}>!`,
-    cheer: id => `You cheered for <@${id}>!`,
-    compliment: id => `You gave <@${id}> a compliment!`,
-    cookie: id => `You gave <@${id}> a cookie!`,
-    gift: id => `You gave <@${id}> a gift!`,
-    pat: id => `You gave <@${id}> a pat!`,
-    poke: id => `You poked <@${id}>!`,
-    celebrate: id => `You celebrated with <@${id}>!`,
-    clap: id => `You applauded <@${id}>!`,
-    bow: id => `You bowed to <@${id}>!`,
-    laugh: id => `You shared a laugh with <@${id}>!`,
-    flower: id => `You gave <@${id}> a flower!`,
-    trophy: id => `You awarded <@${id}> a trophy!`,
-    medal: id => `You awarded <@${id}> a medal!`,
-    shrug: id => `You shrugged at <@${id}>!`,
-    thumbsup: id => `You gave <@${id}> a thumbs up!`,
-    welcome: id => `You welcomed <@${id}>!`,
-    fistbump: id => `You gave <@${id}> a fist bump!`
+const actions = {
+    pancake: {
+        category: 'nom',
+        message: id => `You gave <@${id}> a pancake!`
+    },
+    hug: {
+        category: 'hug',
+        message: id => `You gave <@${id}> a hug!`
+    },
+    highfive: {
+        category: 'highfive',
+        message: id => `You gave <@${id}> a high five!`
+    },
+    bonk: {
+        category: 'bonk',
+        message: id => `You bonked <@${id}>!`
+    },
+    wave: {
+        category: 'wave',
+        message: id => `You waved at <@${id}>!`
+    },
+    handshake: {
+        category: 'handshake',
+        message: id => `You shook hands with <@${id}>!`
+    },
+    dance: {
+        category: 'dance',
+        message: id => `You danced with <@${id}>!`
+    },
+    salute: {
+        category: 'salute',
+        message: id => `You saluted <@${id}>!`
+    },
+    cheer: {
+        category: 'happy',
+        message: id => `You cheered for <@${id}>!`
+    },
+    compliment: {
+        category: 'smile',
+        message: id => `You complimented <@${id}>!`
+    },
+    cookie: {
+        category: 'feed',
+        message: id => `You gave <@${id}> a cookie!`
+    },
+    gift: {
+        category: 'happy',
+        message: id => `You gave <@${id}> a gift!`
+    },
+    pat: {
+        category: 'pat',
+        message: id => `You patted <@${id}>!`
+    },
+    poke: {
+        category: 'poke',
+        message: id => `You poked <@${id}>!`
+    },
+    celebrate: {
+        category: 'dance',
+        message: id => `You celebrated with <@${id}>!`
+    },
+    clap: {
+        category: 'clap',
+        message: id => `You applauded <@${id}>!`
+    },
+    bow: {
+        category: 'salute',
+        message: id => `You bowed to <@${id}>!`
+    },
+    laugh: {
+        category: 'laugh',
+        message: id => `You laughed with <@${id}>!`
+    },
+    flower: {
+        category: 'happy',
+        message: id => `You gave <@${id}> a flower!`
+    },
+    trophy: {
+        category: 'happy',
+        message: id => `You awarded <@${id}> a trophy!`
+    },
+    medal: {
+        category: 'happy',
+        message: id => `You awarded <@${id}> a medal!`
+    },
+    shrug: {
+        category: 'shrug',
+        message: id => `You shrugged at <@${id}>!`
+    },
+    thumbsup: {
+        category: 'thumbsup',
+        message: id => `You gave <@${id}> a thumbs up!`
+    },
+    welcome: {
+        category: 'wave',
+        message: id => `You welcomed <@${id}>!`
+    },
+    fistbump: {
+        category: 'highfive',
+        message: id => `You gave <@${id}> a fist bump!`
+    }
 };
+
+async function sendFollowup(interaction, data) {
+    const url =
+        `https://discord.com/api/v10/webhooks/` +
+        `${interaction.application_id}/${interaction.token}`;
+
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Discord follow-up failed: ${error}`);
+    }
+}
 
 app.get('/', (req, res) => {
     res.send('PolerBot is online!');
@@ -60,10 +156,12 @@ app.post('/interactions', async (req, res) => {
 
         const interaction = JSON.parse(req.body.toString());
 
+        // Discord endpoint verification
         if (interaction.type === 1) {
             return res.json({ type: 1 });
         }
 
+        // Main action command
         if (
             interaction.type === 2 &&
             interaction.data.name === 'action'
@@ -78,38 +176,100 @@ app.post('/interactions', async (req, res) => {
                 option => option.name === 'user'
             )?.value;
 
-            const response = actionResponses[selectedAction];
+            const action = actions[selectedAction];
 
-            if (!response || !userId) {
+            if (!action || !userId) {
                 return res.json({
                     type: 4,
-                    data: { content: 'Invalid action or user!' }
+                    data: {
+                        content: 'Invalid action or user!'
+                    }
                 });
             }
 
-            return res.json({
-                type: 4,
-                data: {
-                    content: response(userId),
+            // Respond immediately so Discord doesn't time out.
+            res.json({ type: 5 });
+
+            // Fetch and send the actual GIF.
+            try {
+                const gifResponse = await fetch(
+                    `https://nekos.best/api/v2/${action.category}`,
+                    {
+                        headers: {
+                            'User-Agent':
+                                'PolerBot (https://github.com/Marrrrrrki/PolerBot)'
+                        },
+                        signal: AbortSignal.timeout(10000)
+                    }
+                );
+
+                if (!gifResponse.ok) {
+                    throw new Error(
+                        `GIF API returned ${gifResponse.status}`
+                    );
+                }
+
+                const gifData = await gifResponse.json();
+                const gifUrl = gifData.results?.[0]?.url;
+
+                if (
+                    !gifUrl ||
+                    !gifUrl.startsWith('https://nekos.best/api/v2/') ||
+                    !gifUrl.endsWith('.gif')
+                ) {
+                    throw new Error('GIF API returned an invalid GIF URL');
+                }
+
+                await sendFollowup(interaction, {
+                    content: action.message(userId),
+                    embeds: [{
+                        image: {
+                            url: gifUrl
+                        }
+                    }],
                     allowed_mentions: {
                         users: [userId]
                     }
+                });
+
+            } catch (error) {
+                console.error('GIF error:', error);
+
+                try {
+                    await sendFollowup(interaction, {
+                        content:
+                            'I could not fetch a GIF right now. Please try again!',
+                        allowed_mentions: {
+                            parse: []
+                        }
+                    });
+                } catch (followupError) {
+                    console.error(
+                        'Could not send error message:',
+                        followupError
+                    );
                 }
-            });
+            }
+
+            return;
         }
 
         return res.json({
             type: 4,
-            data: { content: 'Unknown command!' }
+            data: {
+                content: 'Unknown command!'
+            }
         });
 
     } catch (error) {
         console.error('Interaction error:', error);
-        return res.status(500).send('Internal server error');
+
+        if (!res.headersSent) {
+            return res.status(500).send('Internal server error');
+        }
     }
 });
 
 app.listen(process.env.PORT || 3000, () => {
     console.log('PolerBot is online!');
 });
-
