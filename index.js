@@ -3,29 +3,35 @@ const express = require('express');
 const { verifyKey } = require('discord-interactions');
 
 const app = express();
+
 app.use(express.raw({ type: 'application/json' }));
 
 const actionResponses = {
-    pancake: (userId) => ({
-        content: `🥞 **Pancake!** <@${userId}> has received a pancake!`,
-        embeds: [{
-            image: {
-                url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
-            }
-        }]
-    }),
-
-    hug: (userId) => ({
-        content: `🫂 **Hug!** <@${userId}> has received a hug!`
-    }),
-
-    highfive: (userId) => ({
-        content: `🖐️ **HIGH FIVE!** <@${userId}> got a high five!`
-    }),
-
-    bonk: (userId) => ({
-        content: `🔨 **BONK!** <@${userId}> has been bonked!`
-    })
+    pancake: id => `You gave <@${id}> a pancake!`,
+    hug: id => `You gave <@${id}> a hug!`,
+    highfive: id => `You gave <@${id}> a high five!`,
+    bonk: id => `You bonked <@${id}>!`,
+    wave: id => `You waved at <@${id}>!`,
+    handshake: id => `You shook hands with <@${id}>!`,
+    dance: id => `You danced with <@${id}>!`,
+    salute: id => `You saluted <@${id}>!`,
+    cheer: id => `You cheered for <@${id}>!`,
+    compliment: id => `You gave <@${id}> a compliment!`,
+    cookie: id => `You gave <@${id}> a cookie!`,
+    gift: id => `You gave <@${id}> a gift!`,
+    pat: id => `You gave <@${id}> a pat!`,
+    poke: id => `You poked <@${id}>!`,
+    celebrate: id => `You celebrated with <@${id}>!`,
+    clap: id => `You applauded <@${id}>!`,
+    bow: id => `You bowed to <@${id}>!`,
+    laugh: id => `You shared a laugh with <@${id}>!`,
+    flower: id => `You gave <@${id}> a flower!`,
+    trophy: id => `You awarded <@${id}> a trophy!`,
+    medal: id => `You awarded <@${id}> a medal!`,
+    shrug: id => `You shrugged at <@${id}>!`,
+    thumbsup: id => `You gave <@${id}> a thumbs up!`,
+    welcome: id => `You welcomed <@${id}>!`,
+    fistbump: id => `You gave <@${id}> a fist bump!`
 };
 
 app.get('/', (req, res) => {
@@ -58,64 +64,39 @@ app.post('/interactions', async (req, res) => {
             return res.json({ type: 1 });
         }
 
- 
-if (interaction.type === 2 && interaction.data.name === 'action') {
-    const options = interaction.data.options || [];
+        if (
+            interaction.type === 2 &&
+            interaction.data.name === 'action'
+        ) {
+            const options = interaction.data.options || [];
 
-    const selectedAction = options.find(
-        option => option.name === 'action'
-    )?.value;
+            const selectedAction = options.find(
+                option => option.name === 'action'
+            )?.value;
 
-    const userId = options.find(
-        option => option.name === 'user'
-    )?.value;
+            const userId = options.find(
+                option => option.name === 'user'
+            )?.value;
 
-    const actionResponses = {
-        pancake: (id) => ({
-            content: `🥞 **Pancake!** <@${id}> has received a pancake!`,
-            embeds: [{
-                image: {
-                    url: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=85'
-                }
-            }]
-        }),
+            const response = actionResponses[selectedAction];
 
-        hug: (id) => ({
-            content: `🫂 **Hug!** <@${id}> has received a hug!`
-        }),
-
-        highfive: (id) => ({
-            content: `🖐️ **HIGH FIVE!** <@${id}> got a high five!`
-        }),
-
-        bonk: (id) => ({
-            content: `🔨 **BONK!** <@${id}> has been bonked!`
-        })
-    };
-
-    console.log('Selected action:', selectedAction);
-    console.log('Selected user:', userId);
-
-    const response = actionResponses[selectedAction];
-
-    if (!response || !userId) {
-        return res.json({
-            type: 4,
-            data: {
-                content: `Unknown action: ${selectedAction || 'none'}`
+            if (!response || !userId) {
+                return res.json({
+                    type: 4,
+                    data: { content: 'Invalid action or user!' }
+                });
             }
-        });
-    }
 
-    return res.json({
-        type: 4,
-        data: {
-            ...response(userId),
-            allowed_mentions: { users: [userId] }
+            return res.json({
+                type: 4,
+                data: {
+                    content: response(userId),
+                    allowed_mentions: {
+                        users: [userId]
+                    }
+                }
+            });
         }
-    });
-}
-
 
         return res.json({
             type: 4,
@@ -131,3 +112,4 @@ if (interaction.type === 2 && interaction.data.name === 'action') {
 app.listen(process.env.PORT || 3000, () => {
     console.log('PolerBot is online!');
 });
+
