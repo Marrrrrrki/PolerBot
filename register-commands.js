@@ -1,16 +1,16 @@
 
 require('dotenv').config();
 
-const { command } = require('./commands');
+const { command } = require('./build');
 
-async function main() {
+async function registerCommands() {
     const response = await fetch(
         `https://discord.com/api/v10/applications/${process.env.APPLICATION_ID}/commands`,
         {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bot ${process.env.DISCORD_TOKEN}`
+                Authorization: `Bot ${process.env.DISCORD_TOKEN}`
             },
             body: JSON.stringify([command])
         }
@@ -19,12 +19,12 @@ async function main() {
     const data = await response.json();
 
     if (!response.ok) {
-        console.error(data);
+        console.error('Command registration failed:', data);
         return;
     }
 
     console.log('Successfully registered /action!');
+    console.log(data);
 }
 
-main().catch(console.error);
-
+registerCommands().catch(console.error);
